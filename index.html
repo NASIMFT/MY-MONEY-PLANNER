@@ -7,24 +7,36 @@
 :root{--bg:#0b1220;--panel:#121d2e;--panel2:#1a2940;--text:#edf3ff;--muted:#9aabc2;--line:#2a3a52;--accent:#9b8cff;--good:#42d3a2;--bad:#ff788d;--warn:#f4c76b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{padding:22px max(16px,calc((100% - 1160px)/2));background:linear-gradient(120deg,#172d4a,#30224d);border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(24px,4vw,34px)}header p{margin:4px 0 0;color:#c3cce0}.wrap{max-width:1160px;margin:22px auto;padding:0 16px 50px}.bar,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar{margin-bottom:15px}button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--accent);color:#17142c;font-weight:700;cursor:pointer;font-size:14px}button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}button.danger{background:#512536;color:#ffdce3}button:disabled{opacity:.45;cursor:not-allowed}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.muted,.small{color:var(--muted)}.muted{font-size:13px}.small{font-size:12px}.metric{font-size:clamp(21px,3vw,29px);font-weight:800;overflow-wrap:anywhere;margin:4px 0}.good{color:var(--good)}.bad{color:var(--bad)}.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}.tabs button{white-space:nowrap}.tabs button.active{background:#fff;color:#17142c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel h2{font-size:18px;margin:0 0 13px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}input,select{width:100%;min-width:0;background:#0d1727;border:1px solid var(--line);color:var(--text);padding:10px;border-radius:9px;font:inherit}form button{grid-column:1/-1}.full{grid-column:1/-1}.hidden{display:none!important}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted)}td:last-child,th:last-child{text-align:right}.empty{color:var(--muted);padding:16px 0;text-align:center}.progress{height:9px;background:var(--panel2);border-radius:10px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:var(--good)}.section{margin-top:14px}.goal{padding:12px 0;border-bottom:1px solid var(--line)}.goal:last-child{border:0}.pill{font-size:11px;padding:3px 7px;border-radius:20px;background:var(--panel2);color:var(--muted)}canvas{width:100%;max-height:260px}.notice{border:1px solid #66542a;background:#332b1b;color:#f5dfa8;border-radius:12px;padding:10px 12px;font-size:12px;margin:12px 0}.lock{max-width:390px;margin:12vh auto;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px}.lock input{margin:8px 0 12px}.actions{display:flex;gap:7px;justify-content:flex-end}.subnav{display:flex;gap:8px;flex-wrap:wrap}.footer{color:var(--muted);font-size:12px;margin-top:24px}
 @media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.wrap{margin-top:14px}}@media(max-width:430px){.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.cards{gap:8px}.card{padding:12px}}
-</style>
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Money Planner">
-</head>
-<body>
-<header><h1>💜 My Money Planner <span style="font-size:13px;vertical-align:middle;color:#d8d0ff">V2</span></h1><p>Track your money, build savings habits and keep personal and business records separate.</p></header>
-<div id="lockScreen" class="lock hidden"><h2>🔐 Planner locked</h2><p class="muted">Enter your PIN to open your planner.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN"><button id="unlockBtn" style="width:100%">Unlock</button><p id="lockError" class="small"></p><p class="small">This PIN lock is a basic privacy screen, not strong encryption. Do not use it as protection for highly sensitive financial data.</p></div>
 
-<div id="pwaInstallBox" style="display:none;max-width:1160px;margin:12px auto;padding:0 16px">
-  <div style="background:#1a2940;border:1px solid #514477;border-radius:12px;padding:12px 14px;color:#edf3ff;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-    <span id="pwaInstallText" style="font-size:13px">Install My Money Planner on this device.</span>
-    <button id="pwaInstallButton" type="button">Install app</button>
+/* Firebase Google Sign-In gate */
+#googleAuthGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(7,12,22,.96)}
+#googleAuthGate[hidden]{display:none!important}
+.auth-card{width:min(100%,420px);padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:20px;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+.auth-card h2{margin:0 0 8px}.auth-card p{color:var(--muted);font-size:13px}
+.google-signin{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:10px;padding:12px 16px;font-weight:600}
+.google-signin:hover{background:#f7f8f8}
+#accountBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#accountEmail{font-size:12px;color:var(--muted);max-width:220px;overflow-wrap:anywhere}
+
+</style></head>
+<body>
+
+<div id="googleAuthGate">
+  <div class="auth-card">
+    <div style="font-size:38px">💜</div>
+    <h2>My Money Planner V2</h2>
+    <p>Sign in with your Google account to open your planner.</p>
+    <button type="button" id="googleSignInBtn" class="google-signin">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.24l7.98 6.19C11.88 13.72 17.4 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.98 46.98 31.88 46.98 24.55z"/><path fill="#FBBC05" d="M9.99 28.57A14.4 14.4 0 0 1 9.2 24c0-1.58.27-3.11.76-4.57l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.58 10.76l7.41-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.6 0-12.12-4.22-14.01-10.07l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Continue with Google
+    </button>
+    <p id="googleAuthMessage" role="status" aria-live="polite"></p>
+    <p style="font-size:11px">Your current planner records remain stored in this browser. Google login does not sync them across devices.</p>
   </div>
 </div>
+
+<header><div id="accountBar" style="justify-content:flex-end;margin-bottom:8px"><span id="accountEmail"></span><button type="button" id="googleSignOutBtn" class="secondary" hidden>Sign out</button></div><h1>💜 My Money Planner <span style="font-size:13px;vertical-align:middle;color:#d8d0ff">V2</span></h1><p>Track your money, build savings habits and keep personal and business records separate.</p></header>
+<div id="lockScreen" class="lock hidden"><h2>🔐 Planner locked</h2><p class="muted">Enter your PIN to open your planner.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN"><button id="unlockBtn" style="width:100%">Unlock</button><p id="lockError" class="small"></p><p class="small">This PIN lock is a basic privacy screen, not strong encryption. Do not use it as protection for highly sensitive financial data.</p></div>
 <main id="app" class="wrap">
 <div class="bar"><div><strong id="monthTitle"></strong><div class="muted">Your money overview · <span id="todayText"></span></div></div><div class="subnav"><select id="accountFilter" style="width:auto"><option value="all">All accounts</option><option value="Personal">Personal</option><option value="Business">Business</option></select><button class="secondary" id="themeBtn">☀ / ☾</button><button class="secondary" id="exportBtn">Export CSV</button><button class="secondary" id="backupBtn">Backup</button><button class="secondary" id="restoreBtn">Restore</button><input id="restoreFile" type="file" accept="application/json" class="hidden"></div></div>
 <section class="cards">
@@ -110,49 +122,84 @@ function checkLock(){let p=localStorage.getItem(PINKEY);if(p){$('app').classList
 $('unlockBtn').onclick=()=>{if($('unlockPin').value===localStorage.getItem(PINKEY)){$('lockScreen').classList.add('hidden');$('app').classList.remove('hidden');$('lockError').textContent=''}else $('lockError').textContent='Incorrect PIN. Try again.'};
 window.addEventListener('resize',()=>{if(!$('app').classList.contains('hidden'))render()});render();checkLock();
 </script>
-<script>
-(() => {
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(err => console.warn("PWA offline setup failed:", err));
-    });
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAqoGRJnW7qxJb0kVhhW1qCO09lZXvwm0Q",
+  authDomain: "my-money-planner-d7a69.firebaseapp.com",
+  projectId: "my-money-planner-d7a69",
+  storageBucket: "my-money-planner-d7a69.firebasestorage.app",
+  messagingSenderId: "784578309027",
+  appId: "1:784578309027:web:de64fbc782df85083d8816",
+  measurementId: "G-4FJ0RS2YR1"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+
+const gate = document.getElementById("googleAuthGate");
+const signInBtn = document.getElementById("googleSignInBtn");
+const signOutBtn = document.getElementById("googleSignOutBtn");
+const emailLabel = document.getElementById("accountEmail");
+const message = document.getElementById("googleAuthMessage");
+const appShell = document.getElementById("app");
+const pinScreen = document.getElementById("lockScreen");
+
+signInBtn.addEventListener("click", async () => {
+  signInBtn.disabled = true;
+  message.textContent = "Opening Google sign-in…";
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    console.error("Google sign-in error:", error);
+    message.textContent = error.code === "auth/unauthorized-domain"
+      ? "This website domain is not authorised in Firebase Authentication."
+      : (error.message || "Unable to sign in. Please try again.");
+  } finally {
+    signInBtn.disabled = false;
   }
-  const box = document.getElementById("pwaInstallBox");
-  const text = document.getElementById("pwaInstallText");
-  const button = document.getElementById("pwaInstallButton");
-  if (!box || !text || !button) return;
+});
 
-  let installPrompt = null;
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-
-  if (isStandalone) return;
-  if (isIOS) {
-    box.style.display = "block";
-    text.textContent = "To install on iPhone/iPad: tap Share, then Add to Home Screen.";
-    button.style.display = "none";
+signOutBtn.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    console.error("Google sign-out error:", error);
+    alert("Sign out failed. Please try again.");
   }
+});
 
-  window.addEventListener("beforeinstallprompt", event => {
-    event.preventDefault();
-    installPrompt = event;
-    box.style.display = "block";
-    text.textContent = "Add My Money Planner to your home screen.";
-    button.style.display = "inline-block";
-  });
-
-  button.addEventListener("click", async () => {
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    await installPrompt.userChoice;
-    installPrompt = null;
-    box.style.display = "none";
-  });
-
-  window.addEventListener("appinstalled", () => {
-    box.style.display = "none";
-    installPrompt = null;
-  });
-})();
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    gate.hidden = true;
+    signOutBtn.hidden = false;
+    emailLabel.textContent = user.displayName
+      ? `${user.displayName} · ${user.email || ""}`
+      : (user.email || "Signed in");
+    // Preserve the app's existing optional local PIN screen after Google login.
+    if (typeof window.checkLock === "function") window.checkLock();
+    else {
+      const savedPin = localStorage.getItem("moneyPlannerV2_pin");
+      if (savedPin) {
+        appShell.classList.add("hidden");
+        pinScreen.classList.remove("hidden");
+      } else {
+        appShell.classList.remove("hidden");
+        pinScreen.classList.add("hidden");
+      }
+    }
+  } else {
+    gate.hidden = false;
+    signOutBtn.hidden = true;
+    emailLabel.textContent = "";
+    appShell.classList.add("hidden");
+    pinScreen.classList.add("hidden");
+  }
+});
 </script>
+
 </body></html>
