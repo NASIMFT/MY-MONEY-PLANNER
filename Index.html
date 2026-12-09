@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><title>My Money Planner V2</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#1a2940;--text:#edf3ff;--muted:#9aabc2;--line:#2a3a52;--accent:#9b8cff;--good:#42d3a2;--bad:#ff788d;--warn:#f4c76b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{padding:22px max(16px,calc((100% - 1160px)/2));background:linear-gradient(120deg,#172d4a,#30224d);border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(24px,4vw,34px)}header p{margin:4px 0 0;color:#c3cce0}.wrap{max-width:1160px;margin:22px auto;padding:0 16px 50px}.bar,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar{margin-bottom:15px}button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--accent);color:#17142c;font-weight:700;cursor:pointer;font-size:14px}button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}button.danger{background:#512536;color:#ffdce3}button:disabled{opacity:.45;cursor:not-allowed}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.muted,.small{color:var(--muted)}.muted{font-size:13px}.small{font-size:12px}.metric{font-size:clamp(21px,3vw,29px);font-weight:800;overflow-wrap:anywhere;margin:4px 0}.good{color:var(--good)}.bad{color:var(--bad)}.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}.tabs button{white-space:nowrap}.tabs button.active{background:#fff;color:#17142c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel h2{font-size:18px;margin:0 0 13px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}input,select{width:100%;min-width:0;background:#0d1727;border:1px solid var(--line);color:var(--text);padding:10px;border-radius:9px;font:inherit}form button{grid-column:1/-1}.full{grid-column:1/-1}.hidden{display:none!important}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted)}td:last-child,th:last-child{text-align:right}.empty{color:var(--muted);padding:16px 0;text-align:center}.progress{height:9px;background:var(--panel2);border-radius:10px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:var(--good)}.section{margin-top:14px}.goal{padding:12px 0;border-bottom:1px solid var(--line)}.goal:last-child{border:0}.pill{font-size:11px;padding:3px 7px;border-radius:20px;background:var(--panel2);color:var(--muted)}canvas{width:100%;max-height:260px}.notice{border:1px solid #66542a;background:#332b1b;color:#f5dfa8;border-radius:12px;padding:10px 12px;font-size:12px;margin:12px 0}.lock{max-width:390px;margin:12vh auto;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px}.lock input{margin:8px 0 12px}.actions{display:flex;gap:7px;justify-content:flex-end}.subnav{display:flex;gap:8px;flex-wrap:wrap}.footer{color:var(--muted);font-size:12px;margin-top:24px}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.wrap{margin-top:14px}}@media(max-width:430px){.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.cards{gap:8px}.card{padding:12px}}
+
+/* Firebase Google Sign-In gate */
+#googleAuthGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(7,12,22,.96)}
+#googleAuthGate[hidden]{display:none!important}
+.auth-card{width:min(100%,420px);padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:20px;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+.auth-card h2{margin:0 0 8px}.auth-card p{color:var(--muted);font-size:13px}
+.google-signin{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:10px;padding:12px 16px;font-weight:600}
+.google-signin:hover{background:#f7f8f8}
+#accountBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#accountEmail{font-size:12px;color:var(--muted);max-width:220px;overflow-wrap:anywhere}\n#syncStatus{color:var(--good)}
+
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Money Planner">
+</head>
+<body>
+
+<div id="googleAuthGate">
+  <div class="auth-card">
+    <div class="wallet-mark" aria-hidden="true"><svg viewBox="0 0 100 100" width="54" height="54"><g fill="none" stroke="#d946ef" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 34 70 17c9-3 16 3 17 11"/><path d="M15 41c0-8 6-13 14-15l49-12"/><rect x="12" y="31" width="76" height="57" rx="12"/><path d="M32 48h34a8 8 0 0 1 8 8v17H38L25 59a7 7 0 0 1 7-11Z"/><path d="M68 49h18v18H68a9 9 0 0 1 0-18Z"/><path d="M72 54h7m-7 8h7"/></g></svg></div>
+    <h2>My Money Planner V2</h2>
+    <p>Sign in with your Google account to open your planner.</p>
+    <button type="button" id="googleSignInBtn" class="google-signin">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.24l7.98 6.19C11.88 13.72 17.4 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.98 46.98 31.88 46.98 24.55z"/><path fill="#FBBC05" d="M9.99 28.57A14.4 14.4 0 0 1 9.2 24c0-1.58.27-3.11.76-4.57l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.58 10.76l7.41-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.6 0-12.12-4.22-14.01-10.07l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Continue with Google
+    </button>
+    <p id="googleAuthMessage" role="status" aria-live="polite"></p>
+    <p style="font-size:11px">Your current planner records remain stored in this browser. Google login does not sync them across devices.</p>
+  </div>
+</div>
+
+<header><div id="accountBar" style="justify-content:flex-end;margin-bottom:8px"><span id="syncStatus" class="small" aria-live="polite">Cloud sync: signed out</span><span id="accountEmail"></span><button type="button" id="googleSignOutBtn" class="secondary" hidden>Sign out</button></div><h1>My Money Planner <span style="font-size:13px;vertical-align:middle;color:#d8d0ff">V2</span></h1><p>Track your money, build savings habits and keep personal and business records separate.</p></header>
+<div id="lockScreen" class="lock hidden"><h2>🔐 Planner locked</h2><p class="muted">Enter your PIN to open your planner.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN"><button id="unlockBtn" style="width:100%">Unlock</button><p id="lockError" class="small"></p><p class="small">This PIN lock is a basic privacy screen, not strong encryption. Do not use it as protection for highly sensitive financial data.</p></div>
+<main id="app" class="wrap">
+<div class="bar"><div><strong id="monthTitle"></strong><div class="muted">Your money overview · <span id="todayText"></span></div></div><div class="subnav"><select id="accountFilter" style="width:auto"><option value="all">All accounts</option><option value="Personal">Personal</option><option value="Business">Business</option></select><button class="secondary" id="themeBtn">☀ / ☾</button><button class="secondary" id="exportBtn">Export CSV</button><button class="secondary" id="backupBtn">Backup</button><button class="secondary" id="restoreBtn">Restore</button><input id="restoreFile" type="file" accept="application/json" class="hidden"></div></div>
+<section class="cards">
+<div class="card"><div class="muted">Net balance</div><div class="metric" id="balance">₹0</div><div class="small">All-time · selected accounts</div></div>
+<div class="card"><div class="muted">Income this month</div><div class="metric good" id="income">₹0</div><div class="small">Money received</div></div>
+<div class="card"><div class="muted">Expenses this month</div><div class="metric bad" id="expense">₹0</div><div class="small">Money spent</div></div>
+<div class="card"><div class="muted">Monthly savings</div><div class="metric" id="saving">₹0</div><div class="small">Income − expenses</div></div>
+</section>
+<nav class="tabs"><button class="active" data-tab="dashboard">Dashboard</button><button class="secondary" data-tab="transactions">Transactions</button><button class="secondary" data-tab="budgets">Budgets</button><button class="secondary" data-tab="goals">Savings goals</button><button class="secondary" data-tab="reports">Reports</button><button class="secondary" data-tab="settings">Settings</button></nav>
+<section id="dashboard" class="tab">
+<div class="grid">
+<div class="panel"><h2>Add transaction</h2><form id="txForm" class="formgrid">
+<div><label>Type</label><select id="txType"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+<div><label>Amount (₹)</label><input id="txAmount" type="number" min=".01" step=".01" required placeholder="500"></div>
+<div><label>Account</label><select id="txAccount"><option>Personal</option><option>Business</option></select></div>
+<div><label>Category</label><select id="txCategory"><option>Food</option><option>Travel</option><option>Study</option><option>Shopping</option><option>Mobile / Internet</option><option>Pocket money</option><option>Salary / Work</option><option>Sales</option><option>Stock / Supplies</option><option>Transport</option><option>Gift</option><option>Savings</option><option>Bills</option><option>Other</option></select></div>
+<div><label>Date</label><input id="txDate" type="date" required></div><div><label>Payment method</label><select id="txMethod"><option>Cash</option><option>UPI</option><option>Bank</option><option>Card</option><option>Other</option></select></div>
+<div class="full"><label>Note</label><input id="txNote" maxlength="100" placeholder="Optional description"></div><button type="submit">＋ Save transaction</button></form></div>
+<div class="panel"><h2>Recent activity</h2><div id="recent"></div></div>
+</div>
+<div class="grid section"><div class="panel"><h2>Spending by category</h2><canvas id="categoryChart" height="220"></canvas><div id="categoryLegend" class="small"></div></div><div class="panel"><h2>Monthly budget snapshot</h2><div id="budgetSnapshot"></div><h2 style="margin-top:20px">Recurring payments</h2><div id="recurringSnapshot"></div></div></div>
+</section>
+<section id="transactions" class="tab hidden"><div class="panel"><div class="row"><h2>Transaction history</h2><div class="subnav"><select id="txFilterType" style="width:auto"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select><select id="txFilterMonth" style="width:auto"><option value="all">All months</option></select></div></div><div id="txTable" class="scroll"></div></div></section>
+<section id="budgets" class="tab hidden"><div class="grid"><div class="panel"><h2>Create category budget</h2><form id="budgetForm" class="formgrid"><div><label>Category</label><select id="budgetCategory"><option>Food</option><option>Travel</option><option>Study</option><option>Shopping</option><option>Mobile / Internet</option><option>Bills</option><option>Other</option></select></div><div><label>Monthly limit (₹)</label><input id="budgetLimit" type="number" min="1" required></div><div class="full"><label>Account</label><select id="budgetAccount"><option>Personal</option><option>Business</option></select></div><button>Save budget</button></form></div><div class="panel"><h2>Budget progress</h2><div id="budgetList"></div></div></div></section>
+<section id="goals" class="tab hidden"><div class="grid"><div class="panel"><h2>Create savings goal</h2><form id="goalForm" class="formgrid"><div class="full"><label>Goal name</label><input id="goalName" required maxlength="50" placeholder="New laptop"></div><div><label>Target (₹)</label><input id="goalTarget" type="number" min="1" required></div><div><label>Already saved (₹)</label><input id="goalSaved" type="number" min="0" value="0"></div><button>Create goal</button></form></div><div class="panel"><h2>Your savings goals</h2><div id="goalList"></div></div></div></section>
+<section id="reports" class="tab hidden"><div class="grid"><div class="panel"><h2>Monthly report</h2><label>Choose month</label><input id="reportMonth" type="month"><div id="reportNumbers" class="section"></div></div><div class="panel"><h2>Income vs expenses</h2><canvas id="trendChart" height="220"></canvas><div class="small">Last six months</div></div></div><div class="panel section"><h2>Report notes</h2><p class="muted">Use the CSV export to open your transaction history in Excel or Google Sheets. Reports are calculated from the records saved in this browser.</p></div></section>
+<section id="settings" class="tab hidden"><div class="grid"><div class="panel"><h2>Recurring payment reminders</h2><form id="recurringForm" class="formgrid"><div class="full"><label>Name</label><input id="recName" required placeholder="Monthly mobile recharge"></div><div><label>Amount (₹)</label><input id="recAmount" type="number" min=".01" required></div><div><label>Frequency</label><select id="recFrequency"><option>Monthly</option><option>Weekly</option></select></div><div><label>Next due date</label><input id="recDate" type="date" required></div><div><label>Account</label><select id="recAccount"><option>Personal</option><option>Business</option></select></div><button>Add recurring item</button></form><div id="recurringList" class="section"></div></div><div class="panel"><h2>PIN lock</h2><p class="muted">Set or change a simple PIN screen for this browser.</p><form id="pinForm"><label>New PIN (4–8 digits)</label><input id="newPin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" placeholder="Choose a PIN"><button style="margin-top:10px">Save PIN</button></form><button class="secondary section" id="removePin">Remove PIN lock</button><div class="notice">Security note: this is a local browser lock, not encryption. Anyone with technical access to this device or browser storage may still access the data.</div><h2 class="section">Data management</h2><button class="danger" id="clearData">Delete all planner data</button></div></div></section>
+<div class="footer">Private local-first planner. Data stays in this browser unless you export or share a backup. Back up regularly, especially before changing devices or clearing browser data.</div>
+</main>
+<script>
+const KEY='moneyPlannerV2_data', PINKEY='moneyPlannerV2_pin';
+const $=id=>document.getElementById(id), today=new Date(), monthKey=d=>String(d).slice(0,7), isoToday=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+let db={transactions:[],budgets:[],goals:[],recurring:[]};
+try{db={...db,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render();window.dispatchEvent(new CustomEvent('planner-data-changed',{detail:db}))}
+function chosen(){let a=$('accountFilter').value;return db.transactions.filter(t=>a==='all'||t.account===a)}
+function thisMonth(){return chosen().filter(t=>monthKey(t.date)===monthKey(isoToday))}
+function sum(list,type){return list.filter(t=>t.type===type).reduce((s,t)=>s+Number(t.amount),0)}
+function table(list){if(!list.length)return '<div class="empty">No transactions found.</div>';return `<table><thead><tr><th>Date</th><th>Details</th><th>Account</th><th>Amount</th><th></th></tr></thead><tbody>${list.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.category)}<div class="small">${esc(t.note||t.method||'')}</div></td><td><span class="pill">${esc(t.account)}</span></td><td class="${t.type==='income'?'good':'bad'}">${t.type==='income'?'+':'−'}${money(t.amount)}</td><td><button class="danger" style="padding:5px 8px" data-del-tx="${t.id}">×</button></td></tr>`).join('')}</tbody></table>`}
+function drawBars(canvasId,items){let c=$(canvasId),ctx=c.getContext('2d'),w=c.clientWidth||300,h=220,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);let max=Math.max(1,...items.map(x=>x.value));let gap=12,bw=(w-gap*(items.length+1))/Math.max(1,items.length);items.forEach((x,i)=>{let bh=(h-48)*x.value/max,xx=gap+i*(bw+gap);ctx.fillStyle=x.color||'#9b8cff';ctx.fillRect(xx,h-28-bh,bw,bh);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted');ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(x.label,xx+bw/2,h-9);if(x.value>0){ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--text');ctx.fillText(Math.round(x.value).toString(),xx+bw/2,h-34-bh)}})}
+window.render=function render(){
+ let all=chosen(),m=thisMonth(),inc=sum(m,'income'),exp=sum(m,'expense');
+ $('balance').textContent=money(sum(all,'income')-sum(all,'expense'));$('income').textContent=money(inc);$('expense').textContent=money(exp);$('saving').textContent=money(inc-exp);
+ $('recent').innerHTML=table([...all].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5));
+ let type=$('txFilterType').value,mon=$('txFilterMonth').value;
+ let months=[...new Set(db.transactions.map(t=>monthKey(t.date)))].sort().reverse();
+ $('txFilterMonth').innerHTML='<option value="all">All months</option>'+months.map(x=>`<option value="${x}">${x}</option>`).join('');
+ $('txFilterMonth').value=mon;
+ $('txTable').innerHTML=table([...all].filter(t=>(type==='all'||t.type===type)&&(mon==='all'||monthKey(t.date)===mon)).sort((a,b)=>b.date.localeCompare(a.date)));
+ let cats={};m.filter(t=>t.type==='expense').forEach(t=>cats[t.category]=(cats[t.category]||0)+Number(t.amount));
+ let catItems=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6);drawBars('categoryChart',catItems.map(([label,value])=>({label:label.slice(0,9),value})));
+ $('categoryLegend').textContent=catItems.map(([k,v])=>`${k}: ${money(v)}`).join(' · ')||'No expenses recorded this month.';
+ let bhtml=db.budgets.map(b=>{let used=m.filter(t=>t.type==='expense'&&t.category===b.category&&t.account===b.account).reduce((s,t)=>s+Number(t.amount),0),p=Math.min(100,used/b.limit*100);return `<div class="goal"><div class="row"><strong>${esc(b.category)} · ${esc(b.account)}</strong><button class="danger" style="padding:4px 8px" data-del-budget="${b.id}">×</button></div><div class="small">${money(used)} / ${money(b.limit)} · ${Math.round(p)}%</div><div class="progress"><span style="width:${p}%;background:${p>=100?'var(--bad)':'var(--good)'}"></span></div></div>`}).join('');
+ $('budgetList').innerHTML=bhtml||'<div class="empty">No budgets set yet.</div>';$('budgetSnapshot').innerHTML=bhtml||'<div class="muted">Set category budgets in the Budgets tab.</div>';
+ $('goalList').innerHTML=db.goals.map(g=>{let p=Math.min(100,g.saved/g.target*100);return `<div class="goal"><div class="row"><strong>${esc(g.name)}</strong><button class="danger" style="padding:4px 8px" data-del-goal="${g.id}">×</button></div><div class="small">${money(g.saved)} / ${money(g.target)} · ${Math.round(p)}%</div><div class="progress"><span style="width:${p}%"></span></div><div class="row"><span class="small">${money(Math.max(0,g.target-g.saved))} remaining</span><button class="secondary" style="padding:6px 9px" data-add-goal="${g.id}">＋ Add savings</button></div></div>`}).join('')||'<div class="empty">No savings goals created.</div>';
+ let rec=db.recurring;$('recurringList').innerHTML=rec.map(r=>`<div class="goal row"><span><strong>${esc(r.name)}</strong><div class="small">${money(r.amount)} · ${esc(r.frequency)} · due ${esc(r.date)} · ${esc(r.account)}</div></span><button class="danger" data-del-rec="${r.id}">×</button></div>`).join('')||'<div class="empty">No recurring items.</div>';
+ $('recurringSnapshot').innerHTML=rec.slice(0,3).map(r=>`<div class="row small"><span>${esc(r.name)} · ${esc(r.date)}</span><strong>${money(r.amount)}</strong></div>`).join('')||'<div class="muted">No recurring items added.</div>';
+ let rm=$('reportMonth').value||monthKey(isoToday),rl=all.filter(t=>monthKey(t.date)===rm),ri=sum(rl,'income'),re=sum(rl,'expense');
+ $('reportNumbers').innerHTML=`<div class="goal"><div class="muted">Income</div><div class="metric good">${money(ri)}</div></div><div class="goal"><div class="muted">Expenses</div><div class="metric bad">${money(re)}</div></div><div class="goal"><div class="muted">Net savings</div><div class="metric">${money(ri-re)}</div></div><div class="muted">${rl.length} transactions in ${rm}</div>`;
+ let trend=[];for(let i=5;i>=0;i--){let d=new Date(today.getFullYear(),today.getMonth()-i,1),k=monthKey(d.toISOString().slice(0,10)),l=all.filter(t=>monthKey(t.date)===k);trend.push({label:d.toLocaleDateString('en-IN',{month:'short'}),value:sum(l,'income'),expense:sum(l,'expense')})}
+ drawBars('trendChart',trend.flatMap(x=>[{label:x.label+' I',value:x.value,color:'#42d3a2'},{label:x.label+' E',value:x.expense,color:'#ff788d'}]));
+}
+$('monthTitle').textContent=today.toLocaleDateString('en-IN',{month:'long',year:'numeric'});$('todayText').textContent=isoToday;$('txDate').value=isoToday;$('recDate').value=isoToday;$('reportMonth').value=monthKey(isoToday);
+$('txForm').onsubmit=e=>{e.preventDefault();let amount=Number($('txAmount').value);if(amount<=0)return;db.transactions.push({id:Date.now().toString(),type:$('txType').value,amount,account:$('txAccount').value,category:$('txCategory').value,date:$('txDate').value,method:$('txMethod').value,note:$('txNote').value.trim()});$('txAmount').value='';$('txNote').value='';save()};
+$('budgetForm').onsubmit=e=>{e.preventDefault();let b={id:Date.now().toString(),category:$('budgetCategory').value,limit:Number($('budgetLimit').value),account:$('budgetAccount').value};db.budgets=db.budgets.filter(x=>!(x.category===b.category&&x.account===b.account));db.budgets.push(b);save();e.target.reset()};
+$('goalForm').onsubmit=e=>{e.preventDefault();db.goals.push({id:Date.now().toString(),name:$('goalName').value.trim(),target:Number($('goalTarget').value),saved:Number($('goalSaved').value||0)});e.target.reset();$('goalSaved').value=0;save()};
+$('recurringForm').onsubmit=e=>{e.preventDefault();db.recurring.push({id:Date.now().toString(),name:$('recName').value.trim(),amount:Number($('recAmount').value),frequency:$('recFrequency').value,date:$('recDate').value,account:$('recAccount').value});e.target.reset();$('recDate').value=isoToday;save()};
+document.addEventListener('click',e=>{let d=e.target.dataset;if(d.delTx){db.transactions=db.transactions.filter(x=>x.id!==d.delTx);save()}if(d.delBudget){db.budgets=db.budgets.filter(x=>x.id!==d.delBudget);save()}if(d.delGoal){db.goals=db.goals.filter(x=>x.id!==d.delGoal);save()}if(d.delRec){db.recurring=db.recurring.filter(x=>x.id!==d.delRec);save()}if(d.addGoal){let g=db.goals.find(x=>x.id===d.addGoal),v=prompt('Amount saved (₹):');if(v!==null&&Number(v)>0){g.saved+=Number(v);save()}}});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('active',x===b);x.classList.toggle('secondary',x!==b)});document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));setTimeout(render,20)});
+['accountFilter','txFilterType','txFilterMonth','reportMonth'].forEach(id=>$(id).addEventListener('change',render));
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('exportBtn').onclick=()=>{let rows=[['Date','Type','Account','Category','Amount INR','Payment method','Note'],...db.transactions.map(t=>[t.date,t.type,t.account,t.category,t.amount,t.method,t.note])];download('money-planner-v2.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+$('backupBtn').onclick=()=>download('money-planner-v2-backup.json',JSON.stringify(db,null,2),'application/json');
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.transactions)||!Array.isArray(x.goals))throw Error();if(confirm('Replace current planner data with this backup?')){db={transactions:x.transactions,budgets:x.budgets||[],goals:x.goals,recurring:x.recurring||[]};save();alert('Backup restored.')}}catch(err){alert('That backup file is not valid.')}e.target.value=''};
+$('clearData').onclick=()=>{if(confirm('Permanently delete all planner data in this browser? Download a backup first if needed.')){db={transactions:[],budgets:[],goals:[],recurring:[]};save()}};
+$('themeBtn').onclick=()=>{let light=document.body.dataset.light==='1';document.body.dataset.light=light?'0':'1';let vals=light?['#0b1220','#121d2e','#1a2940','#edf3ff','#9aabc2','#2a3a52']:['#f2f5fb','#fff','#e9eef7','#172338','#64748b','#d8e0ec'];['--bg','--panel','--panel2','--text','--muted','--line'].forEach((k,i)=>document.documentElement.style.setProperty(k,vals[i]));document.querySelectorAll('input,select').forEach(x=>x.style.background=light?'#0d1727':'#f8faff');setTimeout(render,20)};
+$('pinForm').onsubmit=e=>{e.preventDefault();let p=$('newPin').value;if(!/^\d{4,8}$/.test(p))return alert('PIN must be 4–8 digits.');localStorage.setItem(PINKEY,p);$('newPin').value='';alert('PIN saved for this browser.')};
+$('removePin').onclick=()=>{if(confirm('Remove PIN lock?')){localStorage.removeItem(PINKEY);alert('PIN lock removed.')}};
+window.checkLock=function checkLock(){let p=localStorage.getItem(PINKEY);if(p){$('app').classList.add('hidden');$('lockScreen').classList.remove('hidden')}else{$('app').classList.remove('hidden');$('lockScreen').classList.add('hidden')}}
+$('unlockBtn').onclick=()=>{if($('unlockPin').value===localStorage.getItem(PINKEY)){$('lockScreen').classList.add('hidden');$('app').classList.remove('hidden');$('lockError').textContent=''}else $('lockError').textContent='Incorrect PIN. Try again.'};
+window.addEventListener('resize',()=>{if(!$('app').classList.contains('hidden'))render()});render();checkLock();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAqoGRJnW7qxJb0kVhhW1qCO09lZXvwm0Q",
+  authDomain: "my-money-planner-d7a69.firebaseapp.com",
+  projectId: "my-money-planner-d7a69",
+  storageBucket: "my-money-planner-d7a69.firebasestorage.app",
+  messagingSenderId: "784578309027",
+  appId: "1:784578309027:web:de64fbc782df85083d8816",
+  measurementId: "G-4FJ0RS2YR1"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+
+const $ = id => document.getElementById(id);
+const gate = $("googleAuthGate");
+const signInBtn = $("googleSignInBtn");
+const signOutBtn = $("googleSignOutBtn");
+const emailLabel = $("accountEmail");
+const message = $("googleAuthMessage");
+const appShell = $("app");
+const pinScreen = $("lockScreen");
+const syncStatus = $("syncStatus");
+const LOCAL_KEY = "moneyPlannerV2_data";
+let currentUser = null;
+let stopCloudListener = null;
+let applyingCloud = false;
+let saveTimer = null;
+let lastCloudJSON = "";
+
+function setStatus(text, error=false) {
+  syncStatus.textContent = text;
+  syncStatus.style.color = error ? "var(--bad)" : "var(--good)";
+}
+function readLocal() {
+  try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{"transactions":[],"budgets":[],"goals":[],"recurring":[]}'); }
+  catch { return {transactions:[],budgets:[],goals:[],recurring:[]}; }
+}
+function writeLocal(data) {
+  applyingCloud = true;
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(data));
+  window.dispatchEvent(new CustomEvent("planner-cloud-loaded", {detail:data}));
+  applyingCloud = false;
+}
+function attachCloud(user) {
+  if (stopCloudListener) stopCloudListener();
+  const ref = doc(db, "users", user.uid, "planner", "main");
+  setStatus("Cloud sync: connecting…");
+  getDoc(ref).then(async snap => {
+    if (!snap.exists()) {
+      const local = readLocal();
+      await setDoc(ref, {...local, updatedAt:serverTimestamp()});
+      lastCloudJSON = JSON.stringify(local);
+      setStatus("Cloud sync: backed up");
+    } else {
+      const cloudData = snap.data();
+      const local = readLocal();
+      const cloudJSON = JSON.stringify({
+        transactions:cloudData.transactions||[], budgets:cloudData.budgets||[],
+        goals:cloudData.goals||[], recurring:cloudData.recurring||[]
+      });
+      const hasLocal = ["transactions","budgets","goals","recurring"].some(k => (local[k]||[]).length);
+      if (hasLocal && cloudJSON !== JSON.stringify({
+        transactions:local.transactions||[], budgets:local.budgets||[],
+        goals:local.goals||[], recurring:local.recurring||[]
+      })) {
+        const useCloud = confirm("A cloud planner already exists for this Google account. OK = load cloud data on this device. Cancel = keep this device's data and upload it to the cloud.");
+        if (!useCloud) {
+          const payload = readLocal();
+          await setDoc(ref, {...payload, updatedAt:serverTimestamp()});
+          lastCloudJSON = JSON.stringify(payload);
+        } else {
+          const payload = {transactions:cloudData.transactions||[],budgets:cloudData.budgets||[],goals:cloudData.goals||[],recurring:cloudData.recurring||[]};
+          writeLocal(payload);
+          lastCloudJSON = JSON.stringify(payload);
+          if (typeof window.render === "function") window.render();
+        }
+      } else {
+        const payload = {transactions:cloudData.transactions||[],budgets:cloudData.budgets||[],goals:cloudData.goals||[],recurring:cloudData.recurring||[]};
+        writeLocal(payload);
+        lastCloudJSON = JSON.stringify(payload);
+        if (typeof window.render === "function") window.render();
+      }
+      setStatus("Cloud sync: connected");
+    }
+    stopCloudListener = onSnapshot(ref, snap2 => {
+      if (!snap2.exists()) return;
+      const d = snap2.data();
+      const payload = {transactions:d.transactions||[],budgets:d.budgets||[],goals:d.goals||[],recurring:d.recurring||[]};
+      const json = JSON.stringify(payload);
+      if (json !== lastCloudJSON && !applyingCloud) {
+        lastCloudJSON = json;
+        writeLocal(payload);
+        window.dispatchEvent(new CustomEvent("planner-cloud-refresh"));
+      }
+      setStatus("Cloud sync: up to date");
+    }, err => setStatus("Cloud sync error: " + err.message, true));
+  }).catch(err => setStatus("Cloud sync error: " + err.message, true));
+}
+async function uploadLocal() {
+  if (!currentUser || applyingCloud) return;
+  const payload = readLocal();
+  const json = JSON.stringify(payload);
+  if (json === lastCloudJSON) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const ref = doc(db, "users", currentUser.uid, "planner", "main");
+      await setDoc(ref, {...payload, updatedAt:serverTimestamp()});
+      lastCloudJSON = json;
+      setStatus("Cloud sync: saved");
+    } catch (err) {
+      setStatus("Cloud sync error: " + err.message, true);
+    }
+  }, 500);
+}
+window.addEventListener("planner-data-changed", uploadLocal);
+window.addEventListener("planner-cloud-refresh", () => {
+  // Reload the saved cloud state into the app after another device updates it.
+  location.reload();
+});
+window.addEventListener("planner-cloud-loaded", () => {
+  if (typeof window.render === "function") window.render();
+});
+
+signInBtn.addEventListener("click", async () => {
+  signInBtn.disabled = true;
+  message.textContent = "Opening Google sign-in…";
+  try { await signInWithPopup(auth, provider); }
+  catch (error) {
+    message.textContent = error.code === "auth/unauthorized-domain"
+      ? "This website domain is not authorised in Firebase Authentication."
+      : (error.message || "Unable to sign in. Please try again.");
+  } finally { signInBtn.disabled = false; }
+});
+signOutBtn.addEventListener("click", async () => {
+  try { await signOut(auth); }
+  catch (error) { alert("Sign out failed: " + error.message); }
+});
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  if (stopCloudListener) { stopCloudListener(); stopCloudListener = null; }
+  if (user) {
+    gate.hidden = true;
+    signOutBtn.hidden = false;
+    emailLabel.textContent = user.displayName ? `${user.displayName} · ${user.email || ""}` : (user.email || "Signed in");
+    window.checkLock?.();
+    attachCloud(user);
+  } else {
+    gate.hidden = false;
+    signOutBtn.hidden = true;
+    emailLabel.textContent = "";
+    appShell.classList.add("hidden");
+    pinScreen.classList.add("hidden");
+    setStatus("Cloud sync: signed out");
+  }
+});
+
+// GitHub Pages project sites need a relative service-worker scope.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker registration failed:", err)));
+}
+</script>
+
+</body></html>
