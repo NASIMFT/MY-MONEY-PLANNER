@@ -1,25 +1,38 @@
-# My Money Planner V2 — Web / PWA package
+MY MONEY PLANNER V2 — UPDATED WEB PWA
 
-## What's included
-- `index.html`: the existing My Money Planner V2 HTML app, adapted for PWA installation.
-- `manifest.webmanifest`: app name, display mode and icons.
-- `sw.js`: basic offline app-shell caching.
-- `icons/`: 192px, 512px and Apple touch icons.
+Files:
+- index.html: complete app with Google sign-in and per-user Firestore cloud sync
+- manifest.webmanifest: corrected relative paths for GitHub Pages project sites
+- sw.js: service worker for offline app-shell caching
+- icons/: PWA icons
+- firestore.rules: copy these rules into Firebase Console > Firestore Database > Rules
 
-## Free publishing with GitHub Pages
-1. Create/sign in to a GitHub account.
-2. Create a new public repository, e.g. `my-money-planner`.
-3. Upload the contents of this folder (not the ZIP itself) to the repository root.
-4. In the repository, open Settings → Pages.
-5. Under Build and deployment, choose Deploy from a branch.
-6. Choose branch `main` and folder `/ (root)`, then Save.
-7. Wait for GitHub Pages to publish and open the provided HTTPS URL.
+IMPORTANT SETUP:
+1. Replace the repository's root index.html, manifest.webmanifest and sw.js with these files.
+2. Keep the icons folder at the repository root.
+3. In Firebase Console, create/enable a Cloud Firestore database.
+4. Open Firestore Database > Rules, paste firestore.rules, and Publish.
+5. In Firebase Authentication > Settings > Authorized domains, add:
+   nasimft.github.io
+6. Confirm Google is enabled under Firebase Authentication > Sign-in method.
+7. GitHub Pages must serve the app over HTTPS.
 
-## Install
-- Android / Chrome: open the HTTPS site and choose Install app (or browser menu → Install app / Add to Home screen).
-- iPhone / Safari: open the HTTPS site → Share → Add to Home Screen.
+Cloud sync:
+- Each Google account gets a private document at users/{uid}/planner/main.
+- Firestore rules restrict access to the signed-in user's own document.
+- On a device's first sign-in, local records are uploaded if no cloud record exists.
+- If cloud and local records both exist and differ, the app asks which copy to use.
+- Changes sync between devices after sign-in.
 
-## Important data and privacy note
-This planner currently stores transactions, budgets, goals, recurring items and PIN in browser `localStorage`. That means data is stored separately in each browser/device and is NOT automatically synced between Android, iPhone, desktop, or the Android APK. The PIN is a simple local screen lock, not encryption. The app has CSV export and JSON backup/restore; back up data before changing devices or clearing browser data.
+SECURITY:
+- Firebase web config/API key is a public client identifier, not a server secret.
+- Never publish financial backups, passwords, service-account keys, or private credentials.
+- Google sign-in is not bank-grade authentication; protect your Google account.
+- The local PIN is only a screen lock, not encryption.
 
-This package does not add accounts, cloud backup, multi-device sync, bank connections, or server-side encryption. Those require a secure backend and a privacy/security design before collecting real financial data.
+
+SMART WELCOME SETUP UPDATE
+- First-time Google sign-in shows an optional setup questionnaire.
+- Users can set their display name, monthly income, savings target, money goal and reminder preference.
+- Answers are saved locally in this browser and can be edited in Settings > Personal setup.
+- Notification permission is requested only when the user enables reminders. Browser notification scheduling is not guaranteed while the app is closed; OS/browser support and permissions apply.
