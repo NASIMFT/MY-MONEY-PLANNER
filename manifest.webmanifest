@@ -1,8 +1,8 @@
 {
   "id": "./",
   "name": "My Money Planner V2",
-  "short_name": "Money Planner",
-  "description": "Track income, expenses, budgets, savings goals and recurring payments.",
+  "short_name": "My Money Planner",
+  "description": "Personal finance tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
