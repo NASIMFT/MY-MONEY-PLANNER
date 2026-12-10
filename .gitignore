@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.DS_Store
+
+.env*
+!.env.example
+
+# Local Android settings and build files
+android/local.properties
+android/**/build/
+android/.gradle/
+*.jks
+*.keystore
+
+# iOS build files
+ios/Pods/
+ios/build/
+ios/DerivedData/
+android/.idea/

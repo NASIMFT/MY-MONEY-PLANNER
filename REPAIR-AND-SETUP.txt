@@ -1,0 +1,75 @@
+MY MONEY PLANNER V2 — REPAIRED SOURCE PROJECT
+============================================
+
+WHAT WAS REPAIRED
+- Replaced the truncated src/firebase.js with a complete module.
+- Moved service-worker handling out of the sign-out click handler.
+- Kept the same Firebase project, local data key, and Firestore path:
+  users/{Firebase UID}/planner/main
+- Added safer Firebase Auth persistence handling for native WebViews.
+- Added Firestore error/status handling and a secure firestore.rules file.
+- Confirmed the Firebase Authentication plugin is listed in Capacitor's Android
+  plugin registry and included as an Android Gradle dependency in this project.
+
+IMPORTANT: THIS ZIP IS NOT A VERIFIED RELEASE APK.
+The source file was syntax-checked. A fresh production build could not be completed
+in this repair environment because the Linux Rollup optional binary was missing.
+On your Windows PC, install dependencies and build locally using the commands below.
+Native Google sign-in also requires Firebase Console setup before it can work.
+
+WINDOWS BUILD STEPS
+1. Extract this ZIP to a NEW folder (do not overwrite your old folder yet).
+2. Open that folder in File Explorer.
+3. Click the address bar, type powershell, and press Enter.
+4. Run these commands one at a time:
+
+   npm install
+   npm run build
+   npx cap sync android
+   npx cap open android
+
+5. In Android Studio, wait for Gradle Sync to finish.
+6. Build > Clean Project, then Build > Rebuild Project.
+7. Run the app on your Android phone.
+
+FIREBASE CONSOLE — REQUIRED BEFORE TESTING
+Project: my-money-planner-d7a69
+Android application ID: com.nasim.mymoneyplanner
+
+A. Register the Android app in Firebase Project Settings if it is not already
+   registered. Download google-services.json and put it here:
+   android/app/google-services.json
+   Do not rename the file. Do not share it publicly.
+
+B. Add the SHA-1 and SHA-256 fingerprints for the Android debug signing key to
+   the Firebase Android app. Later, also add the Play App Signing fingerprints.
+   In Android Studio/Gradle, use the signingReport task to view the fingerprints.
+
+C. In Firebase Authentication > Sign-in method, enable Google.
+
+D. In Firebase Console > Firestore Database, create the database if it does not
+   exist. Then open Rules and publish the contents of firestore.rules from this
+   project. These rules let each signed-in user access only their own UID path.
+
+E. In Authentication > Settings > Authorized domains, keep the website's domain
+   authorised for web sign-in (for example, nasimft.github.io if that is the
+   current hosted domain).
+
+HOW TO VERIFY FIRESTORE
+1. Sign in to the web app using the same Google account.
+2. Add a harmless test transaction (for example ₹1, note: SYNC TEST).
+3. Wait for the app status to say Cloud sync: saved / up to date.
+4. In Firestore Data, look for users > [your UID] > planner > main.
+5. Only after Android Google sign-in works, repeat on Android and check that the
+   same document updates. Use a dummy record, then delete it after testing.
+
+DATA SAFETY
+- Do not test with important financial records until sync is verified.
+- Export a JSON backup from the app before replacing the old build.
+- PIN in localStorage is not encryption.
+- The current merge strategy preserves records by ID but does not fully resolve
+  simultaneous edits/deletions across devices.
+
+IOS
+The source remains configured for iOS, but building/signing an iOS app requires
+macOS and Xcode. A Windows PC alone cannot produce the final iOS app.

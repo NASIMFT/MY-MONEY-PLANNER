@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "784578309027",
+    "project_id": "my-money-planner-d7a69",
+    "storage_bucket": "my-money-planner-d7a69.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:784578309027:android:221dfd81f811735a3d8816",
+        "android_client_info": {
+          "package_name": "com.nasim.mymoneyplanner"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "784578309027-rab1dtcfve2gkl9rr0c9vpc8hqkkgckq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nasim.mymoneyplanner",
+            "certificate_hash": "5fc220164afa9bbfbfdff7754c4858d0ee97fa13"
+          }
+        },
+        {
+          "client_id": "784578309027-sbt7q67v5oq6m9ugu2holg0179oagln3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmp5tq-PvVqNbHmN8IozmOlG4VGB3OtPw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "784578309027-sbt7q67v5oq6m9ugu2holg0179oagln3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
