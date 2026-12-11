@@ -7,9 +7,10 @@ workflows:
 
     environment:
       xcode: latest
+      cocoapods: default
 
     scripts:
-      - name: Install dependencies
+      - name: Install npm dependencies
         script: npm ci
 
       - name: Build web app
@@ -17,6 +18,11 @@ workflows:
 
       - name: Sync Capacitor iOS
         script: npx cap sync ios
+
+      - name: Install CocoaPods
+        script: |
+          cd ios/App
+          pod install
 
       - name: Build iOS Simulator app
         script: |
@@ -32,3 +38,4 @@ workflows:
 
     artifacts:
       - build/ios/DerivedData/Build/Products/Debug-iphonesimulator/*.app
+      - /tmp/xcodebuild_logs/*.log
