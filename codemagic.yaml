@@ -1,13 +1,12 @@
 
 workflows:
-  ios-simulator:
-    name: My Money Planner - iOS Simulator
+  ios-device:
+    name: My Money Planner - iPhone IPA
     max_build_duration: 60
     instance_type: mac_mini_m2
 
     environment:
       xcode: latest
-      cocoapods: default
 
     scripts:
       - name: Install npm dependencies
@@ -19,18 +18,25 @@ workflows:
       - name: Sync Capacitor iOS
         script: npx cap sync ios
 
-      - name: Build iOS Simulator app
+      - name: Build unsigned iPhone app
         script: |
           xcodebuild \
             -project ios/App/App.xcodeproj \
             -scheme App \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build/ios/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Package unsigned IPA
+        script: |
+          mkdir -p build/ios/ipa/Payload
+          cp -R build/ios/DerivedData/Build/Products/Release-iphoneos/App.app build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -r MyMoneyPlanner.ipa Payload
+
     artifacts:
-      - build/ios/DerivedData/Build/Products/Debug-iphonesimulator/*.app
+      - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
