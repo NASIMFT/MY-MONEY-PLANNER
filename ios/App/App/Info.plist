@@ -69,6 +69,8 @@
         <key>CFBundleURLTypes</key>
         <array>
             <dict>
+                <key>GIDClientID</key>
+                <string>784578309027-fi513ogqmf40rmf0187sokgm5nogkke.apps.googleusercontent.com</string>
                 <key>CFBundleURLSchemes</key>
                 <array>
 
